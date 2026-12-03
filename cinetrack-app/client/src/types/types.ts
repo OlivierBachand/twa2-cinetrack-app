@@ -10,6 +10,8 @@ export interface SearchResult {
   first_air_date?: string; // TV
 }
 
+export type FavoriteItem = SearchResult;
+
 export interface CastMember {
   id: number;
   name: string;

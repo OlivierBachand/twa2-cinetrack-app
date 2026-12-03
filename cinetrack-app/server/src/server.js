@@ -16,6 +16,7 @@ const { authMiddleware, JWT_SECRET } = require("./middleware/authMiddleware");
 const { errorHandler } = require("./middleware/errorHandler");
 const authRoutes = require("./routes/authRoutes");
 const watchlistRoutes = require("./routes/watchlistRoutes");
+const favoritesRoutes = require("./routes/favoritesRoutes");
 const tmdbRoutes = require("./routes/tmdbRoutes");
 
 const app = express();
@@ -130,6 +131,8 @@ let watchlistCollection;
 let usersCollection;
 let demoUsersCollection;
 let demoWatchlistCollection;
+let favoritesCollection;
+let demoFavoritesCollection;
 
 async function connectToDb() {
   try {
@@ -139,11 +142,17 @@ async function connectToDb() {
     usersCollection = db.collection("users");
     demoUsersCollection = db.collection("demoUsers");
     demoWatchlistCollection = db.collection("demoWatchlist");
+    favoritesCollection = db.collection("favorites");
+    demoFavoritesCollection = db.collection("demoFavorites");
     console.log("Successfully connected to MongoDB.");
 
     // Create indexes for production collections
     await watchlistCollection.createIndex({ userId: 1, id: 1 }, { unique: true });
     await watchlistCollection.createIndex({ userId: 1, watchlistStatus: 1 });
+    await favoritesCollection.createIndex(
+      { userId: 1, media_type: 1, id: 1 },
+      { unique: true }
+    );
     await usersCollection.createIndex({ email: 1 }, { unique: true });
 
     // Create indexes for demo collections with TTL for auto-cleanup
@@ -154,6 +163,14 @@ async function connectToDb() {
     );
     await demoWatchlistCollection.createIndex({ userId: 1, id: 1 }, { unique: true });
     await demoWatchlistCollection.createIndex(
+      { createdAt: 1 },
+      { expireAfterSeconds: config.demoTtlSeconds }
+    );
+    await demoFavoritesCollection.createIndex(
+      { userId: 1, media_type: 1, id: 1 },
+      { unique: true }
+    );
+    await demoFavoritesCollection.createIndex(
       { createdAt: 1 },
       { expireAfterSeconds: config.demoTtlSeconds }
     );
@@ -192,6 +209,11 @@ app.use("/api/watchlist", (req, res, next) => {
     usersCollection,
     demoUsersCollection
   )(req, res, next);
+});
+
+// --- Favorites Routes ---
+app.use("/api/favorites", (req, res, next) => {
+  favoritesRoutes(favoritesCollection, demoFavoritesCollection, demoUsersCollection)(req, res, next);
 });
 
 // --- TMDB Proxy Routes ---

@@ -19,6 +19,7 @@
 - Full-text search for movies and TV shows powered by TMDB API
 - Episode-level tracking for TV series with season/episode granularity
 - Personal watchlist with status management (watching, completed, planned)
+- Personal favorites collection for movies and TV shows, separate from watchlist progress
 - Custom tagging system for content organization
 - Personalized recommendations based on viewing history
 - Cloud-synchronized data with real-time updates across devices
@@ -366,6 +367,22 @@ VITE_API_BASE_URL=
 - Removes an item from the watchlist
 - **Auth**: Required
 - **Response**: `{ success: boolean }`
+
+### Favorites Endpoints
+
+**GET** `/api/favorites`
+- Retrieves the authenticated user's favorites
+- **Auth**: Required
+- **Response**: `FavoriteItem[]`
+
+**PUT** `/api/favorites`
+- Adds or updates a favorite movie or TV show
+- **Auth**: Required
+- **Body**: Media summary including `id`, `media_type`, title/name, overview, and poster/backdrop paths
+
+**DELETE** `/api/favorites/:mediaType/:id`
+- Removes a favorite (safe to repeat if it is already removed)
+- **Auth**: Required
 
 ### TMDB Proxy Endpoints
 

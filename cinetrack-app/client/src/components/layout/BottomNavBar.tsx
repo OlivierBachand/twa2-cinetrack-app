@@ -1,10 +1,10 @@
 import React from "react";
-import { FiCompass, FiList, FiHeart, FiBarChart2 } from "react-icons/fi";
+import { FiCompass, FiList, FiHeart, FiStar, FiBarChart2 } from "react-icons/fi";
 import { motion } from "framer-motion";
 
 interface BottomNavBarProps {
-  activeTab: "discover" | "lists" | "recommendations" | "stats";
-  onTabChange: (tab: "discover" | "lists" | "recommendations" | "stats") => void;
+  activeTab: "discover" | "lists" | "recommendations" | "favorites" | "stats";
+  onTabChange: (tab: "discover" | "lists" | "recommendations" | "favorites" | "stats") => void;
 }
 
 const NavItem: React.FC<{
@@ -60,6 +60,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({ activeTab, onTabChan
     { id: "discover", label: "Discover", icon: <FiCompass className="h-5 w-5" /> },
     { id: "lists", label: "My List", icon: <FiList className="h-5 w-5" /> },
     { id: "recommendations", label: "For You", icon: <FiHeart className="h-5 w-5" /> },
+    { id: "favorites", label: "Favorites", icon: <FiStar className="h-5 w-5" /> },
     { id: "stats", label: "Stats", icon: <FiBarChart2 className="h-5 w-5" /> },
   ] as const;
 

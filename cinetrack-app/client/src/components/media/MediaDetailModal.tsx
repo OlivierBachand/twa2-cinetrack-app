@@ -24,14 +24,20 @@ import {
   FiCheck,
   FiPlay,
   FiCheckCircle,
+  FiHeart,
 } from "react-icons/fi";
+import { getFavoriteKey } from "../../store/useFavoritesStore";
 
 interface MediaDetailModalProps {
   media: MovieDetail | TVDetail;
   watchlistItem?: WatchlistItem;
   watchlistIds: Set<number>;
+  favoriteIds: Set<string>;
+  pendingFavoriteIds: Set<string>;
+  favoritesLoading: boolean;
   onClose: () => void;
   onToggleWatchlist: (media: MovieDetail | TVDetail) => void;
+  onToggleFavorite: (media: MovieDetail | TVDetail) => void;
   onToggleMovieWatched: (movieId: number) => void;
   onToggleEpisodeWatched: (tvId: number, seasonNumber: number, episodeNumber: number) => void;
   getSeasonDetails: (tvId: number, seasonNumber: number) => Promise<SeasonDetail>;
@@ -147,8 +153,12 @@ const TagManager: React.FC<{
 export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
   media,
   watchlistIds,
+  favoriteIds,
+  pendingFavoriteIds,
+  favoritesLoading,
   onClose,
   onToggleWatchlist,
+  onToggleFavorite,
   getSeasonDetails,
   watchlistItem,
   onToggleMovieWatched,
@@ -158,6 +168,9 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
   onUpdateTags,
 }) => {
   const isInWatchlist = watchlistIds.has(media.id);
+  const favoriteKey = getFavoriteKey(media);
+  const isFavorite = favoriteIds.has(favoriteKey);
+  const isFavoritePending = pendingFavoriteIds.has(favoriteKey);
   const title = media.media_type === "movie" ? media.title : media.name;
   const cast = media.credits?.cast.slice(0, 5);
   const backdropUrl = media.backdrop_path
@@ -388,6 +401,21 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
 
               {/* Action Buttons */}
               <div className="flex flex-wrap gap-3 pt-4">
+                <button
+                  onClick={() => onToggleFavorite(media)}
+                  disabled={isFavoritePending || favoritesLoading}
+                  aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
+                  aria-pressed={isFavorite}
+                  className={`flex-1 min-w-[140px] py-3 px-4 rounded-lg font-semibold transition-all flex items-center justify-center gap-2 border disabled:cursor-wait disabled:opacity-60 ${
+                    isFavorite
+                      ? "bg-pink-500/20 border-pink-400/40 text-pink-300"
+                      : "bg-white/10 hover:bg-white/15 text-white border-white/10"
+                  }`}
+                >
+                  <FiHeart className={`h-5 w-5 ${isFavorite ? "fill-current" : ""}`} />
+                  <span>{isFavorite ? "Favorited" : "Favorite"}</span>
+                </button>
+
                 {/* Watchlist Toggle - Primary Action */}
                 <button
                   onClick={() => onToggleWatchlist(media)}

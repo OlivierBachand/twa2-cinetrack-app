@@ -10,6 +10,9 @@ const ListsPage = lazy(() => import("./pages/ListsPage").then((m) => ({ default:
 const RecommendationsPage = lazy(() =>
   import("./pages/RecommendationsPage").then((m) => ({ default: m.RecommendationsPage }))
 );
+const FavoritesPage = lazy(() =>
+  import("./pages/FavoritesPage").then((m) => ({ default: m.FavoritesPage }))
+);
 const StatisticsPage = lazy(() =>
   import("./pages/StatisticsPage").then((m) => ({ default: m.StatisticsPage }))
 );
@@ -35,6 +38,7 @@ export const router = createBrowserRouter([
       { path: "lists", element: withSuspense(ListsPage) },
       { path: "lists/:status", element: withSuspense(ViewAllPage) },
       { path: "recommendations", element: withSuspense(RecommendationsPage) },
+      { path: "favorites", element: withSuspense(FavoritesPage) },
       { path: "stats", element: withSuspense(StatisticsPage) },
       { path: "search", element: withSuspense(SearchResultsPage) },
       { path: "*", element: <Navigate to="/" replace /> },

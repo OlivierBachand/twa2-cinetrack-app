@@ -1,4 +1,4 @@
-import type { WatchlistItem } from "../types/types";
+import type { FavoriteItem, WatchlistItem } from "../types/types";
 
 const API_BASE_URL = "/api";
 
@@ -29,6 +29,26 @@ const apiFetch = async <T>(endpoint: string, options?: RequestInit): Promise<T> 
 
 export const getAllWatchlistItems = async (): Promise<WatchlistItem[]> => {
   return apiFetch<WatchlistItem[]>("/watchlist");
+};
+
+export const getAllFavorites = async (): Promise<FavoriteItem[]> => {
+  return apiFetch<FavoriteItem[]>("/favorites");
+};
+
+export const putFavorite = async (item: FavoriteItem): Promise<void> => {
+  await apiFetch<FavoriteItem>("/favorites", {
+    method: "PUT",
+    body: JSON.stringify(item),
+  });
+};
+
+export const deleteFavorite = async (
+  mediaType: FavoriteItem["media_type"],
+  id: number
+): Promise<void> => {
+  await apiFetch<void>(`/favorites/${mediaType}/${id}`, {
+    method: "DELETE",
+  });
 };
 
 export const getWatchlistItem = async (id: number): Promise<WatchlistItem | undefined> => {

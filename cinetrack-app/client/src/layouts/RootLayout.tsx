@@ -2,6 +2,7 @@ import React, { Suspense, memo, useMemo } from "react";
 import { Outlet, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { FiSettings, FiSearch, FiBell, FiGithub, FiArrowLeft } from "react-icons/fi";
 import { useWatchlistStore, getWatchlistIds } from "../store/useWatchlistStore";
+import { getFavoriteIds, useFavoritesStore } from "../store/useFavoritesStore";
 import { useUIContext } from "../contexts/UIContext";
 import { SearchBar } from "../components/common/SearchBar";
 import { SearchPalette } from "../components/common/SearchPalette";
@@ -200,6 +201,11 @@ const Modals: React.FC = () => {
   const updateTags = useWatchlistStore((state) => state.updateTags);
   const exportWatchlist = useWatchlistStore((state) => state.exportWatchlist);
   const storeImportWatchlist = useWatchlistStore((state) => state.importWatchlist);
+  const favorites = useFavoritesStore((state) => state.favorites);
+  const favoriteIds = useMemo(() => getFavoriteIds(favorites), [favorites]);
+  const favoritesLoading = useFavoritesStore((state) => state.isLoading);
+  const pendingFavoriteIds = useFavoritesStore((state) => state.pendingItems);
+  const toggleFavorite = useFavoritesStore((state) => state.toggleFavorite);
 
   const handleImportWatchlist = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -232,8 +238,12 @@ const Modals: React.FC = () => {
           <MediaDetailModal
             media={detailedMedia}
             watchlistIds={watchlistIds}
+            favoriteIds={favoriteIds}
+            pendingFavoriteIds={pendingFavoriteIds}
+            favoritesLoading={favoritesLoading}
             onClose={handleCloseModal}
             onToggleWatchlist={toggleWatchlist}
+            onToggleFavorite={toggleFavorite}
             onToggleMovieWatched={toggleMovieWatched}
             onToggleEpisodeWatched={toggleEpisodeWatched}
             getSeasonDetails={getTVSeasonDetails}
@@ -265,19 +275,23 @@ const RootLayout: React.FC = () => {
   const { openSettings, openNotifications } = useUIContext();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useLocalStorage("sidebarCollapsed", false);
 
-  const getActiveTab = (): "discover" | "lists" | "recommendations" | "stats" => {
+  type NavigationTab = "discover" | "lists" | "recommendations" | "favorites" | "stats";
+
+  const getActiveTab = (): NavigationTab => {
     const path = location.pathname;
     if (path.startsWith("/lists")) return "lists";
     if (path.startsWith("/recommendations")) return "recommendations";
+    if (path.startsWith("/favorites")) return "favorites";
     if (path.startsWith("/stats")) return "stats";
     return "discover";
   };
 
-  const handleTabChange = (tab: "discover" | "lists" | "recommendations" | "stats") => {
-    const routes: Record<string, string> = {
+  const handleTabChange = (tab: NavigationTab) => {
+    const routes: Record<NavigationTab, string> = {
       discover: "/",
       lists: "/lists",
       recommendations: "/recommendations",
+      favorites: "/favorites",
       stats: "/stats",
     };
     navigate(routes[tab]);

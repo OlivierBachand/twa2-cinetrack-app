@@ -5,6 +5,7 @@ import {
   FiCompass,
   FiList,
   FiHeart,
+  FiStar,
   FiBarChart2,
   FiSettings,
   FiBell,
@@ -46,8 +47,8 @@ const NavItem: React.FC<NavItemProps> = ({ label, icon, isActive, isCollapsed, o
 );
 
 interface SideNavBarProps {
-  activeTab: "discover" | "lists" | "recommendations" | "stats";
-  onTabChange: (tab: "discover" | "lists" | "recommendations" | "stats") => void;
+  activeTab: "discover" | "lists" | "recommendations" | "favorites" | "stats";
+  onTabChange: (tab: "discover" | "lists" | "recommendations" | "favorites" | "stats") => void;
   isCollapsed: boolean;
   onToggleCollapse: () => void;
   onOpenSettings: () => void;
@@ -68,7 +69,11 @@ export const SideNavBar: React.FC<SideNavBarProps> = ({
 
   const isExpanded = !isCollapsed || isHovered;
 
-  const navItems = [
+  const navItems: {
+    id: SideNavBarProps["activeTab"];
+    label: string;
+    icon: React.ReactNode;
+  }[] = [
     {
       id: "discover",
       label: "Discover",
@@ -83,6 +88,11 @@ export const SideNavBar: React.FC<SideNavBarProps> = ({
       id: "recommendations",
       label: "For You",
       icon: <FiHeart />,
+    },
+    {
+      id: "favorites",
+      label: "Favorites",
+      icon: <FiStar />,
     },
     {
       id: "stats",
@@ -131,9 +141,7 @@ export const SideNavBar: React.FC<SideNavBarProps> = ({
                 icon={item.icon}
                 isActive={activeTab === item.id}
                 isCollapsed={!isExpanded}
-                onClick={() =>
-                  onTabChange(item.id as "discover" | "lists" | "recommendations" | "stats")
-                }
+                onClick={() => onTabChange(item.id)}
               />
             ))}
           </ul>
