@@ -6,6 +6,7 @@ export interface SearchResult {
   poster_path: string | null;
   backdrop_path: string | null;
   media_type: "movie" | "tv";
+  imdb_id?: string;
   release_date?: string; // Movie
   first_air_date?: string; // TV
 }
@@ -49,6 +50,7 @@ interface BaseMedia {
 export interface MovieDetail extends BaseMedia {
   media_type: "movie";
   title: string;
+  imdb_id?: string;
   release_date: string;
   runtime: number;
   credits: {

@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { TMDB_IMAGE_BASE_URL } from "../../constants/constants";
-import type { SearchResult } from "../../types/types";
+import type { MovieWatchlistItem, SearchResult } from "../../types/types";
 import { fetchAndCacheLogo, getCachedLogo } from "../../services/tmdbService";
-import { FiInfo, FiCheck, FiPlus, FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import { FiInfo, FiCheck, FiPlus, FiChevronLeft, FiChevronRight, FiShare2 } from "react-icons/fi";
+import { useWatchlistStore } from "../../store/useWatchlistStore";
+import { shareMovie } from "../../utils/shareMovie";
 
 interface CarouselProps {
   items: SearchResult[];
@@ -36,6 +38,14 @@ export const Carousel: React.FC<CarouselProps> = ({
   const autoPlayRef = useRef<number | null>(null);
   const detailsButtonRef = useRef<HTMLButtonElement>(null);
   const currentItem = useMemo(() => items[currentIndex], [items, currentIndex]);
+  const savedMovie = useWatchlistStore((state) =>
+    currentItem?.media_type === "movie"
+      ? state.watchlist.find(
+          (item): item is MovieWatchlistItem =>
+            item.media_type === "movie" && item.id === currentItem.id
+        )
+      : undefined
+  );
   const stopAutoPlay = useCallback(() => {
     if (autoPlayRef.current) {
       clearTimeout(autoPlayRef.current);
@@ -221,6 +231,23 @@ export const Carousel: React.FC<CarouselProps> = ({
             >
               {isInWatchlist ? <FiCheck className="h-5 w-5" /> : <FiPlus className="h-5 w-5" />}
             </button>
+
+            {currentItem.media_type === "movie" && (
+              <button
+                onClick={() =>
+                  void shareMovie({
+                    id: currentItem.id,
+                    title: currentItem.title || "Unknown",
+                    imdb_id: currentItem.imdb_id || savedMovie?.imdb_id,
+                  })
+                }
+                className="p-2.5 md:p-3 rounded-lg bg-white/10 backdrop-blur-sm text-white transition-all hover:scale-110 hover:bg-white/20 active:scale-95"
+                aria-label={`Share ${currentItem.title || "movie"} on IMDb`}
+                title="Share IMDb link"
+              >
+                <FiShare2 className="h-5 w-5" />
+              </button>
+            )}
           </div>
         </div>
       </div>

@@ -25,8 +25,10 @@ import {
   FiPlay,
   FiCheckCircle,
   FiHeart,
+  FiShare2,
 } from "react-icons/fi";
 import { getFavoriteKey } from "../../store/useFavoritesStore";
+import { shareMovie } from "../../utils/shareMovie";
 
 interface MediaDetailModalProps {
   media: MovieDetail | TVDetail;
@@ -401,6 +403,26 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
 
               {/* Action Buttons */}
               <div className="flex flex-wrap gap-3 pt-4">
+                {media.media_type === "movie" && (
+                  <button
+                    onClick={() =>
+                      void shareMovie({
+                        id: media.id,
+                        title,
+                        imdb_id:
+                          media.imdb_id ||
+                          (watchlistItem?.media_type === "movie"
+                            ? watchlistItem.imdb_id
+                            : undefined),
+                      })
+                    }
+                    className="flex-1 min-w-[140px] py-3 px-4 rounded-lg font-semibold transition-all flex items-center justify-center gap-2 bg-white/10 hover:bg-white/15 text-white border border-white/10"
+                  >
+                    <FiShare2 className="h-5 w-5" />
+                    <span>Share</span>
+                  </button>
+                )}
+
                 <button
                   onClick={() => onToggleFavorite(media)}
                   disabled={isFavoritePending || favoritesLoading}
