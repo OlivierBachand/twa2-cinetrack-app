@@ -459,6 +459,11 @@ This is a personal learning project, but contributions are welcome. If you'd lik
 
 MIT License - See [LICENSE](LICENSE) for details
 
+## Our modifications
+
+- Favorites Feature (Felix)
+- Share Feature (Oliver)
+
 ---
 
 ## Acknowledgments
