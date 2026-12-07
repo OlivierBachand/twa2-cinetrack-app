@@ -1,0 +1,204 @@
+openapi: 3.0.3
+info:
+  title: SceneStack API - Favorites
+  version: 1.1.0
+  description: |
+    API documentation for the **Favorites** feature added to SceneStack.
+
+    Users can mark any movie or TV show as a favorite, independently of their
+    watchlist progress. Favorites are stored per user in MongoDB. Demo users
+    are transparently routed to the `demoFavorites` collection, which expires
+    automatically.
+
+    Authentication uses the `scenestack_token` HTTP-only cookie set at login,
+    or an `Authorization: Bearer <token>` header.
+  license:
+    name: MIT
+servers:
+  - url: /api
+    description: Same-origin API (the Express server also serves the client)
+tags:
+  - name: Favorites
+    description: Manage the authenticated user's favorite movies and TV shows
+security:
+  - cookieAuth: []
+  - bearerAuth: []
+paths:
+  /favorites:
+    get:
+      tags: [Favorites]
+      summary: List the user's favorites
+      description: Returns all favorites of the authenticated user, newest first.
+      operationId: listFavorites
+      responses:
+        "200":
+          description: The user's favorites (empty array if none)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FavoriteItem"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    put:
+      tags: [Favorites]
+      summary: Add or update a favorite
+      description: |
+        Creates the favorite, or replaces it if the same `id` + `media_type`
+        already exists for this user (idempotent upsert). A movie and a TV show
+        that share the same numeric `id` are stored as two separate favorites.
+      operationId: putFavorite
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FavoriteItem"
+            examples:
+              movie:
+                summary: A movie
+                value:
+                  id: 603
+                  media_type: movie
+                  title: The Matrix
+                  overview: A computer hacker learns the truth about reality.
+                  poster_path: /matrix.jpg
+                  backdrop_path: null
+                  release_date: "1999-03-31"
+              tv:
+                summary: A TV show
+                value:
+                  id: 1396
+                  media_type: tv
+                  name: Breaking Bad
+                  overview: A chemistry teacher turns to crime.
+                  poster_path: /bb.jpg
+                  backdrop_path: null
+                  first_air_date: "2008-01-20"
+      responses:
+        "200":
+          description: The stored favorite
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StoredFavorite"
+        "400":
+          description: |
+            Validation failed (invalid `media_type`, non-positive `id`, a movie
+            without `title`, a TV show without `name`, or unknown fields).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                message: Movie favorites require a title
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /favorites/{mediaType}/{id}:
+    delete:
+      tags: [Favorites]
+      summary: Remove a favorite
+      description: |
+        Removes the favorite. The call is idempotent: deleting a favorite that
+        no longer exists still returns `204`. A user can only remove their own
+        favorites.
+      operationId: deleteFavorite
+      parameters:
+        - name: mediaType
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [movie, tv]
+        - name: id
+          in: path
+          required: true
+          description: TMDB id (positive integer)
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "204":
+          description: Favorite removed (or it did not exist)
+        "400":
+          description: Invalid `mediaType` or `id`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                message: Invalid ID format.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: scenestack_token
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    Unauthorized:
+      description: Missing, invalid or expired token
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            message: No token provided
+  schemas:
+    FavoriteItem:
+      type: object
+      additionalProperties: false
+      required: [id, media_type, overview, poster_path, backdrop_path]
+      description: |
+        Media summary. Movies require `title`; TV shows require `name`.
+        Unknown properties are rejected.
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          example: 603
+        media_type:
+          type: string
+          enum: [movie, tv]
+        title:
+          type: string
+          description: Required when `media_type` is `movie`
+        name:
+          type: string
+          description: Required when `media_type` is `tv`
+        overview:
+          type: string
+        poster_path:
+          type: string
+          nullable: true
+        backdrop_path:
+          type: string
+          nullable: true
+        release_date:
+          type: string
+          example: "1999-03-31"
+        first_air_date:
+          type: string
+          example: "2008-01-20"
+    StoredFavorite:
+      allOf:
+        - $ref: "#/components/schemas/FavoriteItem"
+        - type: object
+          properties:
+            userId:
+              type: string
+              description: Owner of the favorite
+            createdAt:
+              type: string
+              format: date-time
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
